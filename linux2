@@ -1,0 +1,692 @@
+If you want **only Linux server administration (2026 production)** and **exclude Docker, Kubernetes, Cloud CLI, Terraform, etc.**, here's a focused list of modern Linux server commands that are widely used by Linux Administrators and System Engineers.
+
+---
+
+# 1. System Health
+
+```bash
+uptime
+```
+
+Check system uptime and load average.
+
+```bash
+btop
+```
+
+Modern interactive system monitor.
+
+```bash
+htop
+```
+
+Interactive process monitor.
+
+```bash
+top
+```
+
+Traditional process monitor.
+
+---
+
+# 2. CPU Monitoring
+
+```bash
+lscpu
+```
+
+Display CPU architecture and hardware information.
+
+```bash
+mpstat -P ALL 1
+```
+
+Monitor CPU usage for each core.
+
+```bash
+pidstat -u 1
+```
+
+Monitor CPU usage per process.
+
+```bash
+ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu
+```
+
+Show processes sorted by CPU usage.
+
+```bash
+taskset -p PID
+```
+
+Check CPU affinity for a process.
+
+---
+
+# 3. Memory Monitoring
+
+```bash
+free -h
+```
+
+Show RAM and swap usage.
+
+```bash
+vmstat 1
+```
+
+Monitor virtual memory, CPU, and I/O.
+
+```bash
+cat /proc/meminfo
+```
+
+Detailed memory statistics.
+
+```bash
+slabtop
+```
+
+Monitor kernel slab memory.
+
+```bash
+ps -eo pid,user,%mem,%cpu,cmd --sort=-%mem
+```
+
+Show processes sorted by memory usage.
+
+---
+
+# 4. Disk Monitoring
+
+```bash
+df -h
+```
+
+Check filesystem usage.
+
+```bash
+df -i
+```
+
+Check inode usage.
+
+```bash
+du -sh /*
+```
+
+Identify directories using the most space.
+
+```bash
+lsblk
+```
+
+Display block devices and partitions.
+
+```bash
+blkid
+```
+
+Show filesystem UUIDs and types.
+
+```bash
+mount
+```
+
+Display mounted filesystems.
+
+```bash
+findmnt
+```
+
+Show mounted filesystems in a tree format.
+
+---
+
+# 5. Disk Performance
+
+```bash
+iostat -xz 1
+```
+
+Monitor disk I/O performance.
+
+```bash
+iotop
+```
+
+Show processes performing disk I/O.
+
+```bash
+pidstat -d 1
+```
+
+Monitor disk activity by process.
+
+```bash
+sar -d 1
+```
+
+Historical disk statistics.
+
+---
+
+# 6. Network Monitoring
+
+```bash
+ip addr
+```
+
+Display IP addresses.
+
+```bash
+ip route
+```
+
+Show routing table.
+
+```bash
+ss -tulpn
+```
+
+Display listening ports and associated processes.
+
+```bash
+ss -s
+```
+
+Network socket summary.
+
+```bash
+sar -n DEV 1
+```
+
+Monitor network traffic.
+
+```bash
+mtr hostname
+```
+
+Trace route and packet loss.
+
+```bash
+ping hostname
+```
+
+Test connectivity.
+
+```bash
+dig hostname
+```
+
+DNS lookup.
+
+---
+
+# 7. Process Management
+
+```bash
+ps aux
+```
+
+List running processes.
+
+```bash
+pstree
+```
+
+Display parent-child process relationships.
+
+```bash
+pgrep process_name
+```
+
+Find process IDs.
+
+```bash
+pidof process_name
+```
+
+Display process ID.
+
+```bash
+kill PID
+```
+
+Terminate a process.
+
+```bash
+kill -9 PID
+```
+
+Force terminate a process.
+
+```bash
+nice
+```
+
+Start a process with modified priority.
+
+```bash
+renice
+```
+
+Change priority of a running process.
+
+---
+
+# 8. Service Management
+
+```bash
+systemctl status service
+```
+
+View service status.
+
+```bash
+systemctl start service
+```
+
+Start a service.
+
+```bash
+systemctl stop service
+```
+
+Stop a service.
+
+```bash
+systemctl restart service
+```
+
+Restart a service.
+
+```bash
+systemctl reload service
+```
+
+Reload configuration.
+
+```bash
+systemctl enable service
+```
+
+Enable service at boot.
+
+```bash
+systemctl disable service
+```
+
+Disable service at boot.
+
+```bash
+systemd-cgtop
+```
+
+Monitor CPU, memory, and I/O usage by services.
+
+```bash
+systemctl show service
+```
+
+Display service properties.
+
+---
+
+# 9. Logs
+
+```bash
+journalctl -xe
+```
+
+View recent system logs.
+
+```bash
+journalctl -u service
+```
+
+View logs for a specific service.
+
+```bash
+journalctl -f
+```
+
+Follow logs in real time.
+
+```bash
+journalctl -k
+```
+
+View kernel logs.
+
+```bash
+dmesg
+```
+
+Display kernel ring buffer.
+
+---
+
+# 10. Filesystem
+
+```bash
+find
+```
+
+Search for files.
+
+```bash
+fd
+```
+
+Modern, faster alternative to `find`.
+
+```bash
+locate
+```
+
+Search indexed files.
+
+```bash
+plocate
+```
+
+Modern replacement for `locate`.
+
+```bash
+lsof
+```
+
+List open files.
+
+```bash
+lsof -p PID
+```
+
+List files opened by a process.
+
+```bash
+stat file
+```
+
+Display file metadata.
+
+---
+
+# 11. Searching
+
+```bash
+grep
+```
+
+Search text in files.
+
+```bash
+rg
+```
+
+Modern `ripgrep` search.
+
+```bash
+awk
+```
+
+Pattern scanning and text processing.
+
+```bash
+sed
+```
+
+Stream editor.
+
+---
+
+# 12. File Viewing
+
+```bash
+cat
+```
+
+Display file contents.
+
+```bash
+less
+```
+
+View files page by page.
+
+```bash
+tail -f logfile
+```
+
+Follow log files.
+
+```bash
+bat
+```
+
+Modern `cat` with syntax highlighting.
+
+---
+
+# 13. Performance Analysis
+
+```bash
+perf top
+```
+
+View CPU hotspots.
+
+```bash
+perf stat
+```
+
+Collect CPU performance statistics.
+
+```bash
+perf record
+```
+
+Record performance events.
+
+```bash
+perf report
+```
+
+Analyze recorded performance data.
+
+```bash
+strace -p PID
+```
+
+Trace system calls made by a process.
+
+```bash
+ltrace PID
+```
+
+Trace library calls.
+
+---
+
+# 14. Security
+
+```bash
+getenforce
+```
+
+Check SELinux mode.
+
+```bash
+sestatus
+```
+
+Display SELinux status.
+
+```bash
+firewall-cmd --list-all
+```
+
+Display firewall configuration.
+
+```bash
+aa-status
+```
+
+Display AppArmor status (Ubuntu).
+
+---
+
+# 15. User Monitoring
+
+```bash
+who
+```
+
+Show logged-in users.
+
+```bash
+w
+```
+
+Display logged-in users and their activity.
+
+```bash
+last
+```
+
+Show login history.
+
+```bash
+lastlog
+```
+
+Show last login for all users.
+
+```bash
+id username
+```
+
+Display user and group IDs.
+
+---
+
+# 16. Resource Limits
+
+```bash
+ulimit -a
+```
+
+Show current resource limits.
+
+```bash
+prlimit
+```
+
+Display or change resource limits for a process.
+
+```bash
+systemctl show service
+```
+
+Display cgroup limits for a service.
+
+---
+
+# 17. Storage Management
+
+```bash
+pvs
+```
+
+Display physical volumes.
+
+```bash
+vgs
+```
+
+Display volume groups.
+
+```bash
+lvs
+```
+
+Display logical volumes.
+
+```bash
+lvextend
+```
+
+Extend a logical volume.
+
+```bash
+resize2fs
+```
+
+Resize an ext4 filesystem.
+
+```bash
+xfs_growfs
+```
+
+Grow an XFS filesystem.
+
+---
+
+# 18. Hardware Information
+
+```bash
+uname -a
+```
+
+Kernel information.
+
+```bash
+hostnamectl
+```
+
+System hostname and OS details.
+
+```bash
+dmidecode
+```
+
+BIOS and hardware information.
+
+```bash
+lshw
+```
+
+Detailed hardware information.
+
+```bash
+smartctl -a /dev/sda
+```
+
+Check disk SMART health.
+
+---
+
+# 19. Modern Linux Admin Tools (2026)
+
+| Tool                                             | Purpose                                     |
+| ------------------------------------------------ | ------------------------------------------- |
+| `btop`                                           | Modern system monitor                       |
+| `glances`                                        | All-in-one monitoring dashboard             |
+| `fd`                                             | Fast file search                            |
+| `ripgrep (rg)`                                   | Fast text search                            |
+| `bat`                                            | Enhanced file viewer                        |
+| `dust`                                           | Disk usage analyzer                         |
+| `dua`                                            | Interactive disk usage                      |
+| `procs`                                          | Modern process viewer                       |
+| `bottom (btm)`                                   | Modern terminal system monitor              |
+| `mtr`                                            | Network diagnostics                         |
+| `bpftrace`                                       | eBPF-based tracing                          |
+| `bcc-tools`                                      | Advanced kernel performance troubleshooting |
+| `perf`                                           | CPU performance profiling                   |
+| `iotop`                                          | Disk I/O monitoring                         |
+| `iftop`                                          | Network bandwidth monitoring                |
+| `sysstat` (`sar`, `iostat`, `mpstat`, `pidstat`) | Comprehensive performance monitoring        |
+
+This list is focused specifically on **Linux server administration** and reflects tools and commands commonly used on modern enterprise distributions such as **RHEL 9/10**, **Rocky Linux**, **AlmaLinux**, **Ubuntu Server 24.04 LTS**, and **Debian 12/13** in 2026.

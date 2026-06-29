@@ -1,0 +1,912 @@
+Absolutely. Below is a **production-oriented Linux Resource Utilization Cheat Sheet** with **command descriptions, syntax, important options, example outputs, and when to use each command**. This is the level of understanding expected in Linux Administrator, Cloud Administrator, DevOps, and SRE interviews.
+
+---
+
+# Linux Production Monitoring & Resource Utilization Guide
+
+## 1. Check Overall Server Health
+
+### Command
+
+```bash
+uptime
+```
+
+### Description
+
+Displays:
+
+* Current system time
+* How long the server has been running
+* Number of logged-in users
+* Load average for the last 1, 5, and 15 minutes
+
+### Example
+
+```bash
+$ uptime
+
+17:30:20 up 20 days, 3 users, load average: 0.45, 0.50, 0.60
+```
+
+### Meaning
+
+```
+17:30:20
+```
+
+Current time.
+
+```
+up 20 days
+```
+
+System uptime.
+
+```
+3 users
+```
+
+Logged-in users.
+
+```
+load average:
+0.45
+0.50
+0.60
+```
+
+Respectively:
+
+* Last 1 minute
+* Last 5 minutes
+* Last 15 minutes
+
+### Production Use
+
+Suppose the server has 8 CPU cores.
+
+```
+Load = 3
+```
+
+Healthy.
+
+```
+Load = 12
+```
+
+Investigate CPU or I/O bottlenecks.
+
+---
+
+# 2. Interactive Monitoring
+
+## btop
+
+### Install
+
+RHEL
+
+```bash
+sudo dnf install epel-release
+sudo dnf install btop
+```
+
+Ubuntu
+
+```bash
+sudo apt install btop
+```
+
+### Run
+
+```bash
+btop
+```
+
+### Description
+
+Shows in real time:
+
+* CPU usage
+* Per-core utilization
+* Memory
+* Swap
+* Disk usage
+* Network traffic
+* Running processes
+
+### Production Use
+
+Excellent first tool when users report:
+
+> "Server is slow."
+
+---
+
+## htop
+
+```bash
+htop
+```
+
+### Description
+
+Interactive process viewer.
+
+Displays:
+
+* CPU
+* Memory
+* Load
+* Process tree
+* Process priority
+
+Useful keys:
+
+```
+F6
+```
+
+Sort.
+
+```
+F9
+```
+
+Kill process.
+
+```
+F3
+```
+
+Search process.
+
+---
+
+# 3. Find High CPU Processes
+
+Command
+
+```bash
+ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head
+```
+
+### Explanation
+
+```
+ps
+```
+
+Process status.
+
+```
+-e
+```
+
+Every process.
+
+```
+-o
+```
+
+Output format.
+
+```
+pid
+```
+
+Process ID.
+
+```
+user
+```
+
+Owner.
+
+```
+%cpu
+```
+
+CPU usage.
+
+```
+%mem
+```
+
+Memory usage.
+
+```
+cmd
+```
+
+Command.
+
+```
+--sort=-%cpu
+```
+
+Highest CPU first.
+
+```
+head
+```
+
+Show top 10.
+
+### Example
+
+```text
+PID USER CPU MEM COMMAND
+
+1234 oracle 98.5 12 java
+
+2456 apache 80.2 4 httpd
+```
+
+Production meaning:
+
+```
+java
+```
+
+is consuming 98% CPU.
+
+---
+
+# 4. Find High Memory Processes
+
+```bash
+ps -eo pid,user,%mem,%cpu,cmd --sort=-%mem | head
+```
+
+Sorts processes by memory usage.
+
+Useful during:
+
+* Memory leak
+* OOM
+* Swapping
+
+---
+
+# 5. Process Monitoring
+
+## pidstat
+
+Install
+
+```bash
+sudo dnf install sysstat
+```
+
+CPU
+
+```bash
+pidstat 1
+```
+
+Shows CPU usage every second.
+
+Memory
+
+```bash
+pidstat -r 1
+```
+
+Disk
+
+```bash
+pidstat -d 1
+```
+
+Everything
+
+```bash
+pidstat -durh 1
+```
+
+Options
+
+```
+-d
+```
+
+Disk I/O
+
+```
+-u
+```
+
+CPU
+
+```
+-r
+```
+
+Memory
+
+```
+-h
+```
+
+Human readable
+
+Production use
+
+Track one process over time.
+
+---
+
+# 6. Memory Monitoring
+
+## free
+
+```bash
+free -h
+```
+
+Output
+
+```text
+total
+
+used
+
+free
+
+shared
+
+buff/cache
+
+available
+```
+
+Meaning
+
+```
+used
+```
+
+RAM used.
+
+```
+available
+```
+
+Memory available without swapping.
+
+Always pay attention to **available**, not just **free**.
+
+---
+
+## vmstat
+
+```bash
+vmstat 1
+```
+
+Columns
+
+```
+r
+```
+
+Runnable processes.
+
+```
+b
+```
+
+Blocked processes.
+
+```
+si
+```
+
+Swap in.
+
+```
+so
+```
+
+Swap out.
+
+```
+us
+```
+
+User CPU.
+
+```
+sy
+```
+
+Kernel CPU.
+
+```
+id
+```
+
+Idle CPU.
+
+```
+wa
+```
+
+Waiting for disk I/O.
+
+Production example
+
+```
+wa = 45%
+```
+
+Disk bottleneck.
+
+```
+si
+```
+
+and
+
+```
+so
+```
+
+Continuously increasing
+
+System is swapping.
+
+---
+
+# 7. Disk I/O
+
+Install
+
+```bash
+sudo dnf install sysstat
+```
+
+Run
+
+```bash
+iostat -xz 1
+```
+
+Options
+
+```
+-x
+```
+
+Extended statistics.
+
+```
+-z
+```
+
+Hide idle devices.
+
+Important columns
+
+```
+%util
+```
+
+Disk busy percentage.
+
+```
+await
+```
+
+Average wait time.
+
+```
+aqu-sz
+```
+
+Average request queue length.
+
+```
+r/s
+```
+
+Reads per second.
+
+```
+w/s
+```
+
+Writes per second.
+
+Production
+
+```
+%util = 100%
+```
+
+Disk saturated.
+
+```
+await = 100 ms
+```
+
+High storage latency.
+
+---
+
+# 8. Network Monitoring
+
+Connections
+
+```bash
+ss -tulpn
+```
+
+Options
+
+```
+-t
+```
+
+TCP
+
+```
+-u
+```
+
+UDP
+
+```
+-l
+```
+
+Listening
+
+```
+-p
+```
+
+Process
+
+```
+-n
+```
+
+Numeric output
+
+Example
+
+```text
+LISTEN
+
+0
+
+80
+
+*:80
+
+users:(("httpd"))
+```
+
+Shows HTTP service listening.
+
+---
+
+Statistics
+
+```bash
+sar -n DEV 1
+```
+
+Displays
+
+* Receive traffic
+* Transmit traffic
+* Errors
+* Dropped packets
+
+---
+
+# 9. Service Resource Usage
+
+```bash
+systemd-cgtop
+```
+
+Shows
+
+```
+CPU
+
+Memory
+
+Tasks
+
+Disk I/O
+```
+
+Grouped by services.
+
+Example
+
+```text
+httpd.service
+
+mysql.service
+
+docker.service
+```
+
+Very useful for identifying which service consumes resources.
+
+---
+
+# 10. Resource Control Using systemd
+
+Edit service
+
+```bash
+sudo systemctl edit httpd
+```
+
+Example
+
+```ini
+[Service]
+CPUQuota=50%
+MemoryMax=2G
+MemoryHigh=1500M
+TasksMax=500
+IOWeight=500
+```
+
+Meaning
+
+```
+CPUQuota
+```
+
+Limits CPU usage.
+
+```
+MemoryMax
+```
+
+Hard memory limit.
+
+```
+MemoryHigh
+```
+
+Soft memory threshold.
+
+```
+TasksMax
+```
+
+Maximum processes/threads.
+
+```
+IOWeight
+```
+
+Relative disk I/O priority.
+
+Reload
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart httpd
+```
+
+---
+
+# 11. Check Resource Limits
+
+```bash
+systemctl show httpd
+```
+
+Useful properties
+
+```
+CPUQuota
+
+MemoryMax
+
+TasksMax
+```
+
+Verify the configured limits.
+
+---
+
+# 12. CPU Affinity
+
+Assign a process to CPU cores 0–3:
+
+```bash
+taskset -c 0-3 <PID>
+```
+
+Check affinity:
+
+```bash
+taskset -p <PID>
+```
+
+**Use case:** Reserve specific CPU cores for latency-sensitive workloads or isolate busy processes.
+
+---
+
+# 13. Process Priority
+
+Start a command with lower priority:
+
+```bash
+nice -n 10 command
+```
+
+Change priority of an existing process:
+
+```bash
+renice 10 -p <PID>
+```
+
+Lower-priority processes yield CPU time to higher-priority ones.
+
+---
+
+# 14. Limit User Resources
+
+Temporary (current shell):
+
+```bash
+ulimit -n 65535
+ulimit -u 4096
+```
+
+* `-n`: Maximum open files.
+* `-u`: Maximum user processes.
+
+Permanent (`/etc/security/limits.conf`):
+
+```text
+appuser soft nofile 65535
+appuser hard nofile 65535
+
+appuser soft nproc 4096
+appuser hard nproc 4096
+```
+
+---
+
+# 15. Check Open Files
+
+List all open files:
+
+```bash
+lsof
+```
+
+Open files for a specific process:
+
+```bash
+lsof -p <PID>
+```
+
+**Production use:** Find file descriptor leaks or determine which process is using a file.
+
+---
+
+# 16. View Logs
+
+System-wide logs:
+
+```bash
+journalctl -xe
+```
+
+Logs for a specific service:
+
+```bash
+journalctl -u httpd
+```
+
+Follow logs in real time:
+
+```bash
+journalctl -f
+```
+
+---
+
+# 17. Monitor in Real Time
+
+Refresh every 2 seconds (default):
+
+```bash
+watch free -h
+```
+
+```bash
+watch df -h
+```
+
+```bash
+watch vmstat
+```
+
+Use `-n` to change the interval:
+
+```bash
+watch -n 1 free -h
+```
+
+---
+
+# 18. Advanced Performance Tools
+
+* `sar` — Historical CPU, memory, disk, and network statistics.
+* `atop` — Comprehensive system and process monitoring with logging.
+* `dstat` — Combined view of CPU, disk, network, and memory.
+* `perf` — Linux performance profiling and CPU hotspot analysis.
+* `strace` — Trace system calls and signals made by a process.
+* `iotop` — Display processes generating disk I/O.
+* `iftop` — Monitor network bandwidth usage by connection.
+
+---
+
+# 19. Production Troubleshooting Workflow
+
+1. **Check system load**
+
+   ```bash
+   uptime
+   ```
+
+2. **Identify CPU or memory-heavy processes**
+
+   ```bash
+   btop
+   ps -eo pid,user,%cpu,%mem,cmd --sort=-%cpu | head
+   pidstat -durh 1
+   ```
+
+3. **Check memory and swapping**
+
+   ```bash
+   free -h
+   vmstat 1
+   ```
+
+4. **Analyze disk performance**
+
+   ```bash
+   iostat -xz 1
+   ```
+
+5. **Inspect network**
+
+   ```bash
+   ss -tulpn
+   sar -n DEV 1
+   ```
+
+6. **Review service logs**
+
+   ```bash
+   journalctl -u <service>
+   ```
+
+7. **Take corrective action**
+
+   * Identify the root cause.
+   * Tune the application if needed.
+   * Apply `systemd` resource limits (`CPUQuota`, `MemoryMax`, `TasksMax`) where appropriate.
+   * Restart the service only after understanding why the issue occurred.
+
+This workflow reflects how many production incidents are approached: start with broad system health, narrow down the bottleneck (CPU, memory, disk, or network), correlate with logs, and then apply targeted fixes rather than treating the symptom alone.
